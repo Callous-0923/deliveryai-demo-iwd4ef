@@ -1,0 +1,464 @@
+[
+  {
+    "fingerprint": "sha256:d86fd0abfc6eb642b9f685b6d6059a9e01836a9128b9206fc4b864cc54c7f5dd",
+    "agent": "release",
+    "mode": "review",
+    "severity": "blocker",
+    "tier": "G1",
+    "rule": "发布门禁只执行 npm ci + npm run build，不跑 lint / E2E；push main 即全量部署，UI 回归可直接上线",
+    "code": "missing-release-gate",
+    "evidence": {
+      "file": ".github/workflows/deploy-pages.yml",
+      "line": 30,
+      "snippet": "- run: npm run build"
+    },
+    "suggestion": "新增 quality job 运行 npm run lint 与 npx playwright test，deploy 设置 needs: quality；package.json 增加 test 脚本",
+    "blocking": true,
+    "enforcement": "core",
+    "status": "new",
+    "provenance": {
+      "source": "agent",
+      "skill": "nfr-release"
+    }
+  },
+  {
+    "fingerprint": "sha256:be489274f3d2cf7c5dd0295c42765a60e93c67e7a30d1660f93ac2451e70d0c5",
+    "agent": "unit-test",
+    "mode": "review",
+    "severity": "major",
+    "tier": "T1",
+    "rule": "核心状态机 orderReducer 的 13 个 action 与结账折扣/半份价格规则无单元测试，仅有 2 条主流程 E2E 间接覆盖",
+    "code": "untested-module",
+    "evidence": {
+      "file": "src/state/orderReducer.ts",
+      "line": 27,
+      "snippet": "export function orderReducer(state: AppState, action: AppAction): AppState {"
+    },
+    "suggestion": "引入 Vitest，为每个 action 建表驱动用例，覆盖合并/减到 0/空车提交/加菜/支付后加菜/折扣阈值/半份取整",
+    "blocking": false,
+    "enforcement": "core",
+    "status": "new",
+    "provenance": {
+      "source": "agent",
+      "skill": "nfr-unit-test"
+    }
+  },
+  {
+    "fingerprint": "sha256:45653906cff54238bf88cc6bd463d187917f61f7ad99a68b4cf5dfce4be16f48",
+    "agent": "integration-test",
+    "mode": "review",
+    "severity": "major",
+    "tier": "I1",
+    "rule": "E2E 仅覆盖加购-下单-结账、超级辣、路由；购物车增减/删除、加菜、售罄、服务呼叫/响应、退菜、老人模式、语言切换、预览模式、结账空态/已付态无用例",
+    "code": "missing-critical-path-e2e",
+    "evidence": {
+      "file": "e2e/order-checkout.spec.ts",
+      "line": 21,
+      "snippet": "test('REQ-006: 顾客可从加购提交订单到模拟支付成功', async ({ page }) => {"
+    },
+    "suggestion": "按演示脚本补 8-10 条 E2E，收敛导航 helper，增加 en locale 或 data-testid 稳定定位，补 ?preview=menu 与 /ping 契约用例",
+    "blocking": false,
+    "enforcement": "core",
+    "status": "new",
+    "provenance": {
+      "source": "agent",
+      "skill": "nfr-integration-test"
+    }
+  },
+  {
+    "fingerprint": "sha256:6725f9d086f7e17d597bd23664e506b805b9cdcb7fe487ba17ac89bb30692f8b",
+    "agent": "unit-test",
+    "mode": "review",
+    "severity": "major",
+    "tier": "T1",
+    "rule": "Playwright 默认 executablePath 硬编码为 /opt/chromium.org/chromium/chrome，干净环境不存在，必须外部设置 PLAYWRIGHT_CHROMIUM_PATH 才能运行",
+    "code": "non-hermetic-test",
+    "evidence": {
+      "file": "playwright.config.ts",
+      "line": 3,
+      "snippet": "const CHROMIUM_PATH = process.env.PLAYWRIGHT_CHROMIUM_PATH || '/opt/chromium.org/chromium/chrome'"
+    },
+    "suggestion": "默认值改为 undefined 交给 Playwright 自带浏览器；仅显式设置环境变量时覆盖；CI 使用 npx playwright install --with-deps chromium",
+    "blocking": false,
+    "enforcement": "core",
+    "status": "new",
+    "provenance": {
+      "source": "agent",
+      "skill": "nfr-unit-test"
+    }
+  },
+  {
+    "fingerprint": "sha256:4fbed965e3590152787132c82d900e49767b83f88a28751f8f59d7f1176b290c",
+    "agent": "unit-test",
+    "mode": "review",
+    "severity": "minor",
+    "tier": "T1",
+    "rule": "unreachable-state-branch: cancelState 声明 approved，但没有任何 action 写入 approved，OrderView 却按 approved 排除合计，形成不可达分支",
+    "code": "uncatalogued-finding",
+    "evidence": {
+      "file": "src/types.ts",
+      "line": 33,
+      "snippet": "cancelState?: 'requested' | 'approved'"
+    },
+    "suggestion": "补 APPROVE_CANCEL action 并在演示控制台暴露，或删除 approved 类型与合计分支并明确演示不可审批",
+    "blocking": false,
+    "enforcement": "core",
+    "status": "new",
+    "provenance": {
+      "source": "agent",
+      "skill": "nfr-unit-test"
+    }
+  },
+  {
+    "fingerprint": "sha256:89ce578df683ff2fd3ff37e8774365326f92c378269465e7793d7eaae6a8261f",
+    "agent": "integration-test",
+    "mode": "review",
+    "severity": "major",
+    "tier": "I1",
+    "rule": "hash 路由与风险提示契约已有 E2E，但契约测试未进入 CI 门禁（与 F01 同根因）",
+    "code": "contract-tests-not-gated",
+    "evidence": {
+      "file": ".github/workflows/deploy-pages.yml",
+      "line": 30,
+      "snippet": "- run: npm run build"
+    },
+    "suggestion": "与 F01 合并整改：quality job 执行 E2E，deploy 依赖 quality；PR 场景可只跑受影响 spec",
+    "blocking": false,
+    "enforcement": "core",
+    "status": "new",
+    "provenance": {
+      "source": "agent",
+      "skill": "nfr-integration-test"
+    }
+  },
+  {
+    "fingerprint": "sha256:b3981c4836e53ddbba6abcfc178fe4e67334892a814a1c47c1f0040f3f1c02e4",
+    "agent": "integration-test",
+    "mode": "review",
+    "severity": "minor",
+    "tier": "I1",
+    "rule": "?preview=menu 预览入口（README 对外说明）与 GET /ping 唯一契约均无自动化用例",
+    "code": "missing-consumer-test",
+    "evidence": {
+      "file": "src/App.tsx",
+      "line": 28,
+      "snippet": "if (search.get('preview') === 'menu') {"
+    },
+    "suggestion": "补 ?preview=menu 断言 A08 桌与预置购物车；server 增加 supertest 或 E2E 内请求 /ping",
+    "blocking": false,
+    "enforcement": "core",
+    "status": "new",
+    "provenance": {
+      "source": "agent",
+      "skill": "nfr-integration-test"
+    }
+  },
+  {
+    "fingerprint": "sha256:a88e7feb9a7b43d4a9858dfb51921a7abc588fb2374c700b2791e52fb1320d00",
+    "agent": "observability",
+    "mode": "review",
+    "severity": "major",
+    "tier": "O2",
+    "rule": "无 ErrorBoundary / window.onerror / unhandledrejection 兜底，任一渲染异常即整页白屏且无诊断信息",
+    "code": "no-top-level-error-handler",
+    "evidence": {
+      "file": "src/main.tsx",
+      "line": 7,
+      "snippet": "createRoot(document.getElementById('root')!).render("
+    },
+    "suggestion": "在 main.tsx 外包 ErrorBoundary，展示含重置入口的降级页；注册 window.onerror 与 unhandledrejection 到统一 reportError()",
+    "blocking": false,
+    "enforcement": "core",
+    "status": "new",
+    "provenance": {
+      "source": "agent",
+      "skill": "nfr-observability"
+    }
+  },
+  {
+    "fingerprint": "sha256:a4ed5114c34186eb1ff7db7401b04da194eb78656c22a645453afed3e8b1251a",
+    "agent": "observability",
+    "mode": "review",
+    "severity": "major",
+    "tier": "O2",
+    "rule": "所有 localStorage 读写 catch 静默降级，无 console.warn / debug 开关 / 上报通道；老人模式或语言不生效时无法定位",
+    "code": "silent-error-path",
+    "evidence": {
+      "file": "src/hooks/useElderlyMode.ts",
+      "line": 26,
+      "snippet": "} catch {\n        // localStorage 不可用时降级为内存态，不报错"
+    },
+    "suggestion": "增加轻量 reportError(scope, error)：DEV 下 console.warn，生产接 Sentry 或自建 endpoint；对 storage 降级给一次性用户提示",
+    "blocking": false,
+    "enforcement": "core",
+    "status": "new",
+    "provenance": {
+      "source": "agent",
+      "skill": "nfr-observability"
+    }
+  },
+  {
+    "fingerprint": "sha256:551576c19bbaf6b0cf93b0eb02c2f98e7c2345bc911832aa7da01b8e5101842b",
+    "agent": "observability",
+    "mode": "review",
+    "severity": "minor",
+    "tier": "O2",
+    "rule": "下单、支付、服务响应三个天然漏斗点无任何 metric/trace，演示转化与卡点不可量化",
+    "code": "missing-business-metric",
+    "evidence": {
+      "file": "src/state/orderReducer.ts",
+      "line": 46,
+      "snippet": "case 'SUBMIT_ORDER': {"
+    },
+    "suggestion": "定义 order_submitted（item_count/total）、payment_completed、service_call_responded（latency）三个事件，先以 console.info/dataLayer 落地",
+    "blocking": false,
+    "enforcement": "core",
+    "status": "new",
+    "provenance": {
+      "source": "agent",
+      "skill": "nfr-observability"
+    }
+  },
+  {
+    "fingerprint": "sha256:732d5403c4f191820f163b52f78a9d73e045088d5e0a970083bb00a7ff9d6841",
+    "agent": "performance",
+    "mode": "review",
+    "severity": "major",
+    "tier": "P2",
+    "rule": "oversized-static-assets: 4 张 JPEG 合计约 1.03MB，所有 img 无 loading=lazy/width/height/srcSet；JS 单 chunk 340.59KB(gzip 107.60KB) 无路由级代码分割",
+    "code": "uncatalogued-finding",
+    "evidence": {
+      "file": "src/components/MenuView.tsx",
+      "line": 94,
+      "snippet": "<img src={product.image} alt={t(product.name)} className={`h-full w-full object-cover"
+    },
+    "suggestion": "图片转 WebP/AVIF 并压缩到卡片图 ≤80KB；补 loading=lazy 与尺寸/aspect-ratio；对 CheckoutView/DemoConsole 动态 import；CI 增加 bundle 体积预算",
+    "blocking": false,
+    "enforcement": "core",
+    "status": "new",
+    "provenance": {
+      "source": "agent",
+      "skill": "nfr-performance"
+    }
+  },
+  {
+    "fingerprint": "sha256:a48d9239a2cfdecb0c513f2a6c31cd37042c6fda198f151b3bac81b7c844188d",
+    "agent": "performance",
+    "mode": "review",
+    "severity": "major",
+    "tier": "P2",
+    "rule": "blocking-third-party-font-import: index.css 首行 @import Google Fonts（Inter + Noto Sans SC），构建后保留，属渲染阻塞第三方请求；境内网络不可达、暴露访问者 IP、无法附加 SRI",
+    "code": "uncatalogued-finding",
+    "evidence": {
+      "file": "src/index.css",
+      "line": 1,
+      "snippet": "@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700;800&display=swap');"
+    },
+    "suggestion": "改为自托管字体子集（@fontsource），或至少 preconnect + link 并只保留必要字重；中文回退系统字体栈",
+    "blocking": false,
+    "enforcement": "core",
+    "status": "new",
+    "provenance": {
+      "source": "agent",
+      "skill": "nfr-performance"
+    }
+  },
+  {
+    "fingerprint": "sha256:e578cf53bdf9cfeb90de5b137bf5b2b7152c9c117388bbe547f1d5f2437ab59b",
+    "agent": "reliability",
+    "mode": "review",
+    "severity": "minor",
+    "tier": "R2",
+    "rule": "server-lifecycle-hardening: 可选 Express 服务无 404 handler、错误中间件、优雅停机，端口硬编码 3001；express ^4.21 与 @types/express ^5 主版本不匹配",
+    "code": "uncatalogued-finding",
+    "evidence": {
+      "file": "server/src/index.ts",
+      "line": 13,
+      "snippet": "app.listen(PORT, () => {"
+    },
+    "suggestion": "端口改 process.env.PORT；补 404 与错误中间件；监听 SIGTERM/SIGINT 调 server.close()；@types/express 降到 ^4.17",
+    "blocking": false,
+    "enforcement": "core",
+    "status": "new",
+    "provenance": {
+      "source": "agent",
+      "skill": "nfr-reliability"
+    }
+  },
+  {
+    "fingerprint": "sha256:cc86ba8a3d1a5a50d460618533fd846d3bdc3e3d97773dd2952641a6f2381066",
+    "agent": "security",
+    "mode": "review",
+    "severity": "major",
+    "tier": "S2",
+    "rule": "CI 无 npm audit / SCA / Dependabot 门禁；本次手工审计根仓库 331 依赖与 server 109 依赖均 0 漏洞，但无持续保障",
+    "code": "missing-cve-gate",
+    "evidence": {
+      "file": ".github/workflows/deploy-pages.yml",
+      "line": 29,
+      "snippet": "- run: npm ci"
+    },
+    "suggestion": "quality job 增加 npm audit --audit-level=high（server 单独执行），high/critical 阻断、moderate 告警；接入 Dependabot",
+    "blocking": false,
+    "enforcement": "core",
+    "status": "new",
+    "provenance": {
+      "source": "agent",
+      "skill": "nfr-security"
+    }
+  },
+  {
+    "fingerprint": "sha256:0aa4ae919444d28491b578ec383bce54edb7ae8a6139e8f101d380c4c4321aba",
+    "agent": "security",
+    "mode": "review",
+    "severity": "minor",
+    "tier": "S2",
+    "rule": "missing-security-headers: 无 CSP / Referrer-Policy / frame-ancestors；index.html 含内联语言初始化脚本，未来严格 CSP 需 hash/nonce 管理",
+    "code": "uncatalogued-finding",
+    "evidence": {
+      "file": "index.html",
+      "line": 3,
+      "snippet": "<head>"
+    },
+    "suggestion": "增加最小可用 CSP meta 与 referrer meta；内联脚本改外链或记录 SHA-256；保留 Google Fonts 时需放行 fonts.googleapis.com/fonts.gstatic.com",
+    "blocking": false,
+    "enforcement": "core",
+    "status": "new",
+    "provenance": {
+      "source": "agent",
+      "skill": "nfr-security"
+    }
+  },
+  {
+    "fingerprint": "sha256:899928076fe608e5579ee00036119f629a358114edf2327d53b6e65f5f9ae4e4",
+    "agent": "security",
+    "mode": "review",
+    "severity": "minor",
+    "tier": "S2",
+    "rule": "unrestricted-build-scripts: pnpm-workspace.yaml 开启 dangerouslyAllowAllBuilds: true，允许所有依赖构建脚本无差别执行；仓库同时存在 npm 与 pnpm 两套 lockfile",
+    "code": "uncatalogued-finding",
+    "evidence": {
+      "file": "pnpm-workspace.yaml",
+      "line": 3,
+      "snippet": "dangerouslyAllowAllBuilds: true"
+    },
+    "suggestion": "删除 dangerouslyAllowAllBuilds，改用 onlyBuiltDependencies 白名单（仅 esbuild 等）；确定唯一包管理器并移除另一套 lockfile",
+    "blocking": false,
+    "enforcement": "core",
+    "status": "new",
+    "provenance": {
+      "source": "agent",
+      "skill": "nfr-security"
+    }
+  },
+  {
+    "fingerprint": "sha256:67da7e85f060c9127cbc2f6da8a49313843d416bc1bf9b42cb2e4a2a218d72f9",
+    "agent": "release",
+    "mode": "review",
+    "severity": "major",
+    "tier": "G2",
+    "rule": "发布核验文档只覆盖部署成功与站点可访问，无回滚步骤、回滚判据、回滚后验证；deploy-pages 只有前进通道",
+    "code": "missing-rollback-playbook",
+    "evidence": {
+      "file": "docs/agent-release.md",
+      "line": 32,
+      "snippet": "## 完成条件"
+    },
+    "suggestion": "增加回滚章节：对上一个绿色提交重跑 workflow_dispatch 或 revert 后部署；列出回滚判据与 5 步核验；保留最近 3 次部署 SHA",
+    "blocking": false,
+    "enforcement": "core",
+    "status": "new",
+    "provenance": {
+      "source": "agent",
+      "skill": "nfr-release"
+    }
+  },
+  {
+    "fingerprint": "sha256:f3c6dbfe05ffcb60d89dfc91b5e7b894e8eaa2933ff2d988b590b387c1bf95b4",
+    "agent": "release",
+    "mode": "review",
+    "severity": "minor",
+    "tier": "G2",
+    "rule": "push main 直接触发全量部署，无人工确认或 environment required reviewers",
+    "code": "no-manual-promotion",
+    "evidence": {
+      "file": ".github/workflows/deploy-pages.yml",
+      "line": 4,
+      "snippet": "  push:\n    branches: [main]"
+    },
+    "suggestion": "为 github-pages environment 配置 required reviewers，或在演示前冻结 main；保留 workflow_dispatch 手动发布通道",
+    "blocking": false,
+    "enforcement": "core",
+    "status": "new",
+    "provenance": {
+      "source": "agent",
+      "skill": "nfr-release"
+    }
+  },
+  {
+    "fingerprint": "sha256:363254a5b2012b1993616815a1d474fbb7197c279a99f8886c99871452ad4cdc",
+    "agent": "release",
+    "mode": "review",
+    "severity": "minor",
+    "tier": "G2",
+    "rule": "站点不暴露构建版本或 commit SHA，package.json version 长期固定 1.0.0，反馈问题时无法确认线上版本",
+    "code": "version-untraceable",
+    "evidence": {
+      "file": "package.json",
+      "line": 4,
+      "snippet": "\"version\": \"1.0.0\","
+    },
+    "suggestion": "构建时注入 __APP_VERSION__（version + git short SHA），在控制台或页面底部输出，发布核验断言版本号",
+    "blocking": false,
+    "enforcement": "core",
+    "status": "new",
+    "provenance": {
+      "source": "agent",
+      "skill": "nfr-release"
+    }
+  },
+  {
+    "fingerprint": "sha256:ae79654b82e3e39c2f64f8828fde3cebbeee80d74adbd0cd6b068066cc9e2247",
+    "agent": "release",
+    "mode": "review",
+    "severity": "minor",
+    "tier": "G2",
+    "rule": "GitHub Actions 均使用可移动 major tag（checkout@v4、setup-node@v4、configure-pages@v5、upload-pages-artifact@v3、deploy-pages@v4），未 pin commit SHA",
+    "code": "unpinned-dependency",
+    "evidence": {
+      "file": ".github/workflows/deploy-pages.yml",
+      "line": 24,
+      "snippet": "- uses: actions/checkout@v4"
+    },
+    "suggestion": "所有 uses 改为 40 位 commit SHA（保留 tag 注释），启用 Dependabot github-actions 更新",
+    "blocking": false,
+    "enforcement": "core",
+    "status": "new",
+    "provenance": {
+      "source": "agent",
+      "skill": "nfr-release"
+    }
+  },
+  {
+    "fingerprint": "sha256:52b11dbb752dabe3ad3bd169ef20909a2000ae4b29b12fc3aad985d4f476c0a9",
+    "agent": "release",
+    "mode": "review",
+    "severity": "minor",
+    "tier": "G2",
+    "rule": "CI 用 npm + package-lock（331 条 resolved 全指向 registry.npmmirror.com），仓库同时提交 pnpm-lock.yaml 与 pnpm-workspace.yaml；境外 runner 需跨网访问镜像",
+    "code": "dependency-source-drift",
+    "evidence": {
+      "file": ".npmrc",
+      "line": 1,
+      "snippet": "registry=https://registry.npmmirror.com"
+    },
+    "suggestion": "确定唯一包管理器（建议 npm）并移除 pnpm lockfile；CI 可显式指定 registry 或保留镜像并加重试；package.json 增加 engines.node 与 CI Node 20 对齐",
+    "blocking": false,
+    "enforcement": "core",
+    "status": "new",
+    "provenance": {
+      "source": "agent",
+      "skill": "nfr-release"
+    }
+  }
+]

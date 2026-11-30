@@ -1,0 +1,308 @@
+{
+  "source": "nfr-dispatch",
+  "generated_by": "agent-native-requirements/scripts/nfr-dispatch-plan.py",
+  "review_scope": {
+    "mode": "incremental-impact (full-tree baseline change set: empty tree -> HEAD, 51 files)",
+    "diff_base": "file",
+    "diff_source": "baseline.diff (empty tree -> HEAD)",
+    "change_source": "diff-file",
+    "touchpoints_policy": {
+      "path": "org-standards/touchpoints.example.yaml (example defaults; repo provides none)",
+      "version": "0.3.0",
+      "scope": "changed-lines"
+    },
+    "declared_signals": {
+      "nfr-integration-test": {
+        "absent": [
+          "new_public_endpoint"
+        ]
+      },
+      "nfr-release": {
+        "absent": [
+          "deploys_to_production"
+        ]
+      },
+      "nfr-security": {
+        "absent": [
+          "sensitive_field_touched"
+        ]
+      },
+      "nfr-agent-quality": {
+        "absent": [
+          "model_or_prompt_changed",
+          "new_write_tool",
+          "agent_runtime_changed"
+        ]
+      }
+    },
+    "generated_by": "agent-native-requirements/scripts/review-scope.py"
+  },
+  "plan": [
+    {
+      "skill": "nfr-unit-test",
+      "enabled": true,
+      "review_scope": {
+        "mode": "incremental-impact",
+        "packet_ref": null,
+        "fallback": false
+      },
+      "evidence": {
+        "class": "machine",
+        "detail": "changed behavior may lack regression coverage; changed=30 related=0"
+      },
+      "tier": "T1",
+      "focus": {
+        "changed": [
+          "e2e/order-checkout.spec.ts",
+          "e2e/super-spicy.spec.ts",
+          "e2e/view-routing.spec.ts",
+          "eslint.config.js",
+          "playwright.config.ts",
+          "postcss.config.js",
+          "server/src/index.ts",
+          "src/App.tsx",
+          "src/components/CartPanel.tsx",
+          "src/components/CheckoutView.tsx",
+          "src/components/DemoConsole.tsx",
+          "src/components/HomeView.tsx",
+          "src/components/MenuView.tsx",
+          "src/components/OrderView.tsx",
+          "src/components/ServiceSheet.tsx",
+          "src/components/TopBar.tsx",
+          "src/components/WelcomeView.tsx",
+          "src/components/ui/button.tsx",
+          "src/components/ui/dialog.tsx",
+          "src/data/menu.ts",
+          "src/hooks/useElderlyMode.ts",
+          "src/hooks/useViewRoute.ts",
+          "src/i18n.ts",
+          "src/lib/utils.ts",
+          "src/main.tsx",
+          "src/state/orderReducer.ts",
+          "src/types.ts",
+          "src/vite-env.d.ts",
+          "tailwind.config.js",
+          "vite.config.ts"
+        ],
+        "related": [],
+        "risk": "changed behavior may lack regression coverage"
+      },
+      "depends_on": [],
+      "rerun_on": [
+        "focus.changed 或 focus.related 内文件再变更"
+      ]
+    },
+    {
+      "skill": "nfr-reliability",
+      "enabled": true,
+      "review_scope": {
+        "mode": "incremental-impact",
+        "packet_ref": null,
+        "fallback": false
+      },
+      "evidence": {
+        "class": "machine",
+        "detail": "external dependency or persistence path may need timeout/retry/idempotency handling; changed=4 related=0"
+      },
+      "tier": "R1",
+      "focus": {
+        "changed": [
+          "package.json",
+          "playwright.config.ts",
+          "server/package.json",
+          "src/components/ServiceSheet.tsx"
+        ],
+        "related": [],
+        "risk": "external dependency or persistence path may need timeout/retry/idempotency handling"
+      },
+      "depends_on": [],
+      "rerun_on": [
+        "focus.changed 或 focus.related 内文件再变更"
+      ]
+    },
+    {
+      "skill": "nfr-performance",
+      "enabled": false,
+      "review_scope": {
+        "mode": "incremental-impact",
+        "packet_ref": null,
+        "fallback": false
+      },
+      "evidence": {
+        "class": "machine",
+        "detail": "review packet 未给出该 skill 的 changed/related focus（未核验，入漏激活对账池）"
+      },
+      "tier": "P2",
+      "focus": {
+        "changed": [],
+        "related": [],
+        "risk": null
+      },
+      "depends_on": [],
+      "rerun_on": [
+        "新增相关触点或 declared 信号变化"
+      ],
+      "skip": "skip-rule-missed"
+    },
+    {
+      "skill": "nfr-security",
+      "enabled": true,
+      "review_scope": {
+        "mode": "incremental-impact",
+        "packet_ref": null,
+        "fallback": false
+      },
+      "evidence": {
+        "class": "machine",
+        "detail": "auth, permission, secret, or sensitive-data path may be affected; changed=3 related=0"
+      },
+      "tier": "S1",
+      "focus": {
+        "changed": [
+          "package.json",
+          "server/package.json",
+          "src/components/ServiceSheet.tsx"
+        ],
+        "related": [],
+        "risk": "auth, permission, secret, or sensitive-data path may be affected"
+      },
+      "depends_on": [],
+      "rerun_on": [
+        "focus.changed 或 focus.related 内文件再变更"
+      ]
+    },
+    {
+      "skill": "nfr-observability",
+      "enabled": true,
+      "review_scope": {
+        "mode": "incremental-impact",
+        "packet_ref": null,
+        "fallback": false
+      },
+      "evidence": {
+        "class": "machine",
+        "detail": "changed runtime path may lack logs/metrics/traces; changed=30 related=0"
+      },
+      "tier": "O1",
+      "focus": {
+        "changed": [
+          "e2e/order-checkout.spec.ts",
+          "e2e/super-spicy.spec.ts",
+          "e2e/view-routing.spec.ts",
+          "eslint.config.js",
+          "playwright.config.ts",
+          "postcss.config.js",
+          "server/src/index.ts",
+          "src/App.tsx",
+          "src/components/CartPanel.tsx",
+          "src/components/CheckoutView.tsx",
+          "src/components/DemoConsole.tsx",
+          "src/components/HomeView.tsx",
+          "src/components/MenuView.tsx",
+          "src/components/OrderView.tsx",
+          "src/components/ServiceSheet.tsx",
+          "src/components/TopBar.tsx",
+          "src/components/WelcomeView.tsx",
+          "src/components/ui/button.tsx",
+          "src/components/ui/dialog.tsx",
+          "src/data/menu.ts",
+          "src/hooks/useElderlyMode.ts",
+          "src/hooks/useViewRoute.ts",
+          "src/i18n.ts",
+          "src/lib/utils.ts",
+          "src/main.tsx",
+          "src/state/orderReducer.ts",
+          "src/types.ts",
+          "src/vite-env.d.ts",
+          "tailwind.config.js",
+          "vite.config.ts"
+        ],
+        "related": [],
+        "risk": "changed runtime path may lack logs/metrics/traces"
+      },
+      "depends_on": [
+        "nfr-reliability",
+        "nfr-security"
+      ],
+      "rerun_on": [
+        "focus.changed 或 focus.related 内文件再变更",
+        "nfr-reliability 联动产物或 findings 变化",
+        "nfr-security 联动产物或 findings 变化"
+      ]
+    },
+    {
+      "skill": "nfr-integration-test",
+      "enabled": false,
+      "review_scope": {
+        "mode": "incremental-impact",
+        "packet_ref": null,
+        "fallback": false
+      },
+      "evidence": {
+        "class": "machine",
+        "detail": "机器触点未命中，且 declared 信号缺席: new_public_endpoint"
+      },
+      "tier": "I1",
+      "focus": {
+        "changed": [],
+        "related": [],
+        "risk": null
+      },
+      "depends_on": [],
+      "rerun_on": [
+        "新增相关触点或 declared 信号变化"
+      ],
+      "skip": "skip-declared-signal-absent"
+    },
+    {
+      "skill": "nfr-release",
+      "enabled": false,
+      "review_scope": {
+        "mode": "incremental-impact",
+        "packet_ref": null,
+        "fallback": false
+      },
+      "evidence": {
+        "class": "machine",
+        "detail": "机器触点未命中，且 declared 信号缺席: deploys_to_production"
+      },
+      "tier": "G1",
+      "focus": {
+        "changed": [],
+        "related": [],
+        "risk": null
+      },
+      "depends_on": [],
+      "rerun_on": [
+        "新增相关触点或 declared 信号变化"
+      ],
+      "skip": "skip-declared-signal-absent"
+    },
+    {
+      "skill": "nfr-agent-quality",
+      "enabled": false,
+      "review_scope": {
+        "mode": "incremental-impact",
+        "packet_ref": null,
+        "fallback": false
+      },
+      "evidence": {
+        "class": "machine",
+        "detail": "机器触点未命中，且 declared 信号缺席: model_or_prompt_changed, new_write_tool, agent_runtime_changed"
+      },
+      "tier": "N1",
+      "focus": {
+        "changed": [],
+        "related": [],
+        "risk": null
+      },
+      "depends_on": [],
+      "rerun_on": [
+        "新增相关触点或 declared 信号变化"
+      ],
+      "skip": "skip-declared-signal-absent"
+    }
+  ],
+  "conflicts": [],
+  "deterministic_mvp_note": "Generated by nfr-dispatch-plan.py from a full-tree baseline diff. Deterministic pass enabled unit-test/reliability/security/observability and skipped performance/integration-test/release/agent-quality. Manual A0 calibration in the report enabled integration-test (declared public contract), performance (P2 static review) and release (machine-verifiable deploy workflow; path rule missed .github/workflows/deploy-pages.yml), and verified agent-quality as no-touchpoint."
+}
