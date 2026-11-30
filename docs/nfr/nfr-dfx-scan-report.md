@@ -87,10 +87,11 @@
 
 > 证据位置均为仓库相对路径；`file:line` 可点击。每条包含：现象 → 影响 → 建议 → 验证方式。
 
-### 3.1 测试维度
+### 3.1 测试与发布门禁（跨测试 / 发布维度）
 
 #### F01 · [blocker] 发布门禁只构建，不跑 lint / E2E，push `main` 即全量上线
 
+- **维度**：发布/回滚（`release`）；同时决定测试门禁是否生效
 - **位置**：`.github/workflows/deploy-pages.yml:29-30`；`package.json:6-10`
 - **现象**：部署工作流仅执行 `npm ci` + `npm run build`；仓库没有 `test` 脚本，E2E 从未在 CI 运行。`npm run build` 含 `tsc -b`，能拦住类型错误，但拦不住 ESLint 违规与 UI/交互回归。
 - **影响**：任何合并到 `main` 的提交会立即发布到 GitHub Pages；一次样式/文案/交互回归（例如超级辣风险提示弹窗失效、路由回退异常）可绕过全部 18 条 E2E 直接上线。
